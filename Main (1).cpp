@@ -24,7 +24,10 @@ enum class FillMethod
 /**
  * @brief Спросить пользователя и создать один из трёх генераторов
  * @return Умный указатель на генератор либо nullptr при неверном выборе
- * @details unique_ptr сам освободит объект в конце области видимости,
+ * @details Объект абстрактного базового класса Generator не создаётся:
+ * unique_ptr<Generator> хранит указатель только на конкретный производный
+ * класс (RandomGenerator, IStreamGenerator, ConstGenerator).
+ * unique_ptr сам освободит объект в конце области видимости,
  * поэтому в main не нужно вызывать delete вручную
  */
 std::unique_ptr<Generator> createGenerator()
@@ -47,6 +50,9 @@ std::unique_ptr<Generator> createGenerator()
         std::cin >> min;
         std::cout << "Максимум диапазона: ";
         std::cin >> max;
+        // Создаём только генератор случайных чисел и возвращаем его.
+        // Выполнение задач происходит в main, после вызова createGenerator().
+        // Для остальных случаев (Keyboard, Constant) — аналогично.
         return std::make_unique<RandomGenerator>(min, max);
     }
     case FillMethod::Keyboard:
