@@ -33,7 +33,7 @@ namespace miit::algebra
          * @details Сначала создаётся матрица нужного размера, затем вызывается
          * matrix.fill(generator), то есть автоматического ввода нет.
          */
-        Exercise(const std::size_t rowCount, const std::size_t columnCount, Generator& gen)
+        Exercise(const std::size_t rowCount, const std::size_t columnCount,const Generator& gen)
             : matrix(rowCount, columnCount), generator(gen)
         {
             this->matrix.fill(this->generator);
