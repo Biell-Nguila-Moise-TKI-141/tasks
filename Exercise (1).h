@@ -45,7 +45,7 @@ namespace miit::algebra
          * @param gen Генератор (сохраняется для единообразия наследников)
          * @details Позволяет применить второе задание варианта к результату первого
          */
-        Exercise(Matrix<int> source, Generator& gen)
+        Exercise(Matrix<int> source, const Generator& gen)
             : matrix(std::move(source)), generator(gen)
         {
         }
