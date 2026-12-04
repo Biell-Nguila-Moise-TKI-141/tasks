@@ -20,7 +20,7 @@ namespace miit::algebra
          * @param columnCount Количество столбцов матрицы
          * @param gen Генератор для заполнения матрицы
          */
-        DuplicateAfterEvenRowsTask(const std::size_t rowCount, const std::size_t columnCount, Generator& gen);
+        DuplicateAfterEvenRowsTask(const std::size_t rowCount, const std::size_t columnCount, const Generator& gen);
 
         /**
          * @brief Конструктор из уже готовой матрицы
