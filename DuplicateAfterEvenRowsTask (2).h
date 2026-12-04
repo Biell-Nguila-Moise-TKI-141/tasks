@@ -27,7 +27,7 @@ namespace miit::algebra
          * @param source Матрица-результат предыдущего задания
          * @param gen Генератор, который сохраняется в базовом классе
          */
-        DuplicateAfterEvenRowsTask(Matrix<int> source, Generator& gen);
+        DuplicateAfterEvenRowsTask(Matrix<int> source, const Generator& gen);
 
         /**
          * @brief Вставить копию первой строки после каждой чётной строки
