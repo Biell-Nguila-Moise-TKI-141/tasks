@@ -7,7 +7,7 @@
  * @details Обычный конструктор: базовый класс создаст и заполнит матрицу.
  */
 miit::algebra::DuplicateAfterEvenRowsTask::DuplicateAfterEvenRowsTask(
-    const std::size_t rowCount, const std::size_t columnCount, Generator& gen)
+    const std::size_t rowCount, const std::size_t columnCount,const Generator& gen)
     : Exercise(rowCount, columnCount, gen)
 {
 }
