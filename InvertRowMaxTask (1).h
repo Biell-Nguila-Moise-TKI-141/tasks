@@ -21,7 +21,7 @@ namespace miit::algebra
          * @param columnCount Количество столбцов матрицы
          * @param gen Генератор для заполнения матрицы
          */
-        InvertRowMaxTask(const std::size_t rowCount, const std::size_t columnCount, Generator& gen);
+        InvertRowMaxTask(const std::size_t rowCount, const std::size_t columnCount, const Generator& gen);
 
         /**
          * @brief Инвертировать знак максимальных по модулю элементов каждой строки
