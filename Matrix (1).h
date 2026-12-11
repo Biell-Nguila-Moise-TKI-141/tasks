@@ -192,7 +192,7 @@ namespace miit::algebra
          * @details Обход построчно: от строки 0 до rows-1, в каждой строке
          * слева направо. int-результат приводится к типу T через static_cast.
          */
-        void fill(Generator& generator)
+        void fill(const Generator& generator)
         {
             for (auto& row : this->data)
             {
