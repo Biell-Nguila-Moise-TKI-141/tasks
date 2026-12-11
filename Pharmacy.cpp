@@ -1,123 +1,140 @@
-#pragma once
+#include "Pharmacy.h"
 
-#include <memory>
-#include <string>
-#include <vector>
+#include <sstream>
+#include <stdexcept>
 
-#include "SaleItem.h"
-#include "Drug.h"
+#include "StringUtils.h"
 
 namespace miit::pharmacy
 {
-    /**
-     * @brief Класс, представляющий аптеку и операции над её товарами.
-     *
-     * @details Агрегирует коллекцию товаров аптеки, представленных через
-     * указатели на базовый класс SaleItem. Это позволяет хранить в одной
-     * коллекции объекты разных типов-наследников (например, Drug и
-     * HealthProduct) и обрабатывать их полиморфно. Класс предоставляет
-     * методы для получения данных о лекарствах, формирования отчётов о
-     * продажах за период и поиска лекарств по болезни. Все методы
-     * формирования отчётов возвращают строки и не выполняют вывод в консоль.
-     */
-    class Pharmacy
+    std::shared_ptr<Drug> Pharmacy::findDrugByName(const std::string& drugName) const
     {
-    private:
-        /**
-         * @brief Коллекция товаров аптеки.
-         *
-         * @details Хранит умные указатели shared_ptr на абстрактный базовый
-         * класс SaleItem. Объекты SaleItem не создаются: в коллекции хранятся
-         * указатели на конкретные производные классы (Drug, HealthProduct),
-         * что обеспечивает полиморфную обработку. Владение товарами
-         * разделяется через shared_ptr.
-         */
-        std::vector<std::shared_ptr<SaleItem>> items;
+        // Перебираем все товары в коллекции базового типа.
+        for (const std::shared_ptr<SaleItem>& item : items)
+        {
+            // Пытаемся привести базовый указатель к Drug.
+            // Если приведение успешно, текущий товар является лекарством.
+            std::shared_ptr<Drug> drug = std::dynamic_pointer_cast<Drug>(item);
+            if (drug != nullptr && detail::equalsIgnoreCase(drug->getName(), drugName))
+            {
+                return drug;
+            }
+        }
 
-        /**
-         * @brief Найти лекарство по названию.
-         *
-         * @details Поиск выполняется без учёта регистра. Возвращается
-         * первый найденный объект Drug с совпадающим названием.
-         *
-         * @param drugName Название лекарства.
-         * @return Указатель на найденное лекарство или nullptr, если
-         * лекарство с таким названием не найдено.
-         */
-        std::shared_ptr<Drug> findDrugByName(const std::string& drugName) const;
+        // Если лекарство с заданным названием не найдено, возвращаем пустой указатель.
+        return nullptr;
+    }
 
-    public:
-        /**
-         * @brief Конструктор по умолчанию.
-         *
-         * @details Создаёт пустую аптеку без товаров.
-         */
-        Pharmacy() = default;
+    void Pharmacy::addItem(const std::shared_ptr<SaleItem>& item)
+    {
+        // Нельзя добавить пустой указатель: это привело бы к ошибкам при обходе коллекции.
+        if (item == nullptr)
+        {
+            throw std::invalid_argument("Нельзя добавить пустой товар в аптеку.");
+        }
 
-        /**
-         * @brief Добавить товар в аптеку.
-         *
-         * @param item Умный указатель на товар, наследующий SaleItem.
-         * @throw std::invalid_argument Если передан пустой указатель.
-         */
-        void addItem(const std::shared_ptr<SaleItem>& item);
+        // Сохраняем товар в полиморфной коллекции.
+        items.push_back(item);
+    }
 
-        /**
-         * @brief Получить коллекцию всех товаров аптеки.
-         *
-         * @details Метод используется для демонстрации полиморфной обработки:
-         * коллекция содержит объекты базового типа, фактически указывающие
-         * на объекты производных классов.
-         *
-         * @return Константная ссылка на вектор указателей на товары.
-         */
-        const std::vector<std::shared_ptr<SaleItem>>& getItems() const noexcept;
+    const std::vector<std::shared_ptr<SaleItem>>& Pharmacy::getItems() const noexcept
+    {
+        return items;
+    }
 
-        /**
-         * @brief Получить информацию обо всех лекарствах в аптеке.
-         *
-         * @details Перебирает коллекцию товаров, выбирает объекты типа Drug
-         * и формирует общий текстовый отчёт. Этот метод соответствует
-         * заданию 1: "Выдавать данные о лекарствах".
-         *
-         * @return Строка с информацией обо всех лекарствах. Если лекарств нет,
-         * возвращается сообщение об отсутствии лекарств.
-         */
-        std::string getAllDrugsInfo() const;
+    std::string Pharmacy::getAllDrugsInfo() const
+    {
+        std::ostringstream out;
+        out << "=== Данные о лекарствах в аптеке ===\n";
 
-        /**
-         * @brief Получить информацию о продажах выбранного лекарства за период.
-         *
-         * @details Ищет лекарство по названию и формирует отчёт о продажах
-         * покупателям за заданный период. Период задаётся в днях.
-         * Рекомендуемые значения: 7 — неделя, 30 — месяц, 365 — год.
-         * Этот метод соответствует заданию 2.
-         *
-         * @param drugName Название лекарства.
-         * @param currentDay Текущий номер дня учёта.
-         * @param periodDays Длина периода в днях.
-         * @return Строка с отчётом о продажах или сообщением о том,
-         * что лекарство не найдено/продаж нет.
-         * @throw std::invalid_argument Если название лекарства пустое,
-         * текущий день отрицательный или длина периода не положительная.
-         */
-        std::string getSalesReport(const std::string& drugName,
-                                   const int currentDay,
-                                   const int periodDays) const;
+        int drugCount = 0;
 
-        /**
-         * @brief Получить список лекарств, применяемых для выбранной болезни.
-         *
-         * @details Перебирает все лекарства в аптеке и выбирает те, у которых
-         * в списке показаний есть указанная болезнь. Этот метод соответствует
-         * заданию 3: "Выдавать список лекарств, применяемых для выбранной
-         * болезни (лёгких недугов)".
-         *
-         * @param disease Название болезни или недуга.
-         * @return Строка со списком подходящих лекарств или сообщением,
-         * что подходящие лекарства не найдены.
-         * @throw std::invalid_argument Если название болезни пустое.
-         */
-        std::string getDrugsByDiseaseInfo(const std::string& disease) const;
-    };
+        // Обходим коллекцию товаров и выбираем только объекты типа Drug.
+        for (const std::shared_ptr<SaleItem>& item : items)
+        {
+            std::shared_ptr<Drug> drug = std::dynamic_pointer_cast<Drug>(item);
+            if (drug != nullptr)
+            {
+                ++drugCount;
+                out << "\nЛекарство №" << drugCount << "\n";
+                // Используем виртуальный метод getInfo(), реализованный в Drug.
+                out << drug->getInfo();
+            }
+        }
+
+        // Если лекарств не оказалось, возвращаем понятное сообщение.
+        if (drugCount == 0)
+        {
+            out << "Лекарства отсутствуют.\n";
+        }
+
+        return out.str();
+    }
+
+    std::string Pharmacy::getSalesReport(const std::string& drugName,
+                                         const int currentDay,
+                                         const int periodDays) const
+    {
+        // Проверяем входные параметры до поиска лекарства.
+        if (drugName.empty())
+        {
+            throw std::invalid_argument("Название лекарства не может быть пустым.");
+        }
+
+        if (currentDay < 0)
+        {
+            throw std::invalid_argument("Текущий день не может быть отрицательным.");
+        }
+
+        if (periodDays <= 0)
+        {
+            throw std::invalid_argument("Длина периода должна быть положительной.");
+        }
+
+        // Ищем лекарство по названию в коллекции аптеки.
+        const std::shared_ptr<Drug> drug = findDrugByName(drugName);
+        if (drug == nullptr)
+        {
+            return "Лекарство \"" + drugName + "\" не найдено в аптеке.\n";
+        }
+
+        // Делегируем формирование отчёта самому объекту Drug.
+        return drug->getSalesReport(currentDay, periodDays);
+    }
+
+    std::string Pharmacy::getDrugsByDiseaseInfo(const std::string& disease) const
+    {
+        // Пустой запрос болезни не позволяет выполнить поиск.
+        if (disease.empty())
+        {
+            throw std::invalid_argument("Название болезни не может быть пустым.");
+        }
+
+        std::ostringstream out;
+        out << "=== Лекарства для недуга: \"" << disease << "\" ===\n";
+
+        int foundCount = 0;
+
+        // Перебираем товары и проверяем только лекарства.
+        for (const std::shared_ptr<SaleItem>& item : items)
+        {
+            std::shared_ptr<Drug> drug = std::dynamic_pointer_cast<Drug>(item);
+            if (drug != nullptr && drug->treatsDisease(disease))
+            {
+                ++foundCount;
+                out << foundCount << ". " << drug->getName()
+                    << " (форма выпуска: " << drug->getDosageForm()
+                    << ", цена: " << drug->getPrice()
+                    << ", изготовитель: " << drug->getManufacturer() << ")\n";
+            }
+        }
+
+        // Если подходящих лекарств нет, сообщаем об этом явно.
+        if (foundCount == 0)
+        {
+            out << "Подходящие лекарства не найдены.\n";
+        }
+
+        return out.str();
+    }
 }
