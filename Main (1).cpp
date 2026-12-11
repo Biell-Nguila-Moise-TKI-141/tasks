@@ -92,7 +92,7 @@ int main()
     std::cout << "Количество столбцов: ";
     std::cin >> columns;
 
-    const std::unique_ptr<Generator> generator = createGenerator();
+    auto generator = createGenerator();
     if (!generator)
     {
         return 1;
